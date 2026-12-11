@@ -933,9 +933,6 @@ export default function App() {
                         <h3 className="font-bold text-slate-900 text-base">
                           5 Transaksi Terbaru
                         </h3>
-                        <p className="text-xs text-slate-500">
-                          Aktivitas pencatatan terakhir dari database
-                        </p>
                       </div>
                       <button
                         onClick={() => setActiveView('laporan')}
