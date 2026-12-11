@@ -58,6 +58,13 @@ const formatDateIndo = (dateStr) => {
   });
 };
 
+const toLocalIsoDate = (dateObj) => {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
 export default function App() {
   const isSupabaseReady = Boolean(
     import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -103,13 +110,14 @@ export default function App() {
   const [filterCatFund, setFilterCatFund] = useState('ALL');
 
   const now = new Date();
+  const maxAllowedYear = Math.max(now.getFullYear() + 1, 2035);
+  const maxAllowedDate = `${maxAllowedYear}-12-31`;
+
   const [reportFundType, setReportFundType] = useState('ALL');
   const [reportStartDate, setReportStartDate] = useState(
-    new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]
+    toLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), 1))
   );
-  const [reportEndDate, setReportEndDate] = useState(
-    now.toISOString().split('T')[0]
-  );
+  const [reportEndDate, setReportEndDate] = useState(toLocalIsoDate(now));
 
   // Modal state
   const [trxModal, setTrxModal] = useState({ open: false, data: null });
@@ -495,7 +503,7 @@ export default function App() {
     link.setAttribute(
       'download',
       `Laporan_Keuangan_${reportFundType.replace(/\s+/g, '_')}_${
-        new Date().toISOString().split('T')[0]
+        toLocalIsoDate(new Date())
       }.csv`
     );
     document.body.appendChild(link);
@@ -645,8 +653,6 @@ export default function App() {
             </div>
 
             <div className="p-4 border-t border-emerald-900/80 space-y-3">
-
-
               <div className="flex items-center justify-between px-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-full bg-amber-500 text-emerald-950 font-bold text-xs flex items-center justify-center shrink-0">
@@ -1185,7 +1191,11 @@ export default function App() {
                               id="report-start-date"
                               type="date"
                               value={reportStartDate || ''}
-                              max={reportEndDate || undefined}
+                              max={
+                                reportEndDate && reportEndDate > maxAllowedDate
+                                  ? reportEndDate
+                                  : maxAllowedDate
+                              }
                               onClick={(e) => e.currentTarget.showPicker?.()}
                               onChange={(e) => setReportStartDate(e.target.value)}
                               className="relative z-10 w-full pr-9 pl-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-600"
@@ -1210,6 +1220,7 @@ export default function App() {
                               type="date"
                               value={reportEndDate || ''}
                               min={reportStartDate || undefined}
+                              max={maxAllowedDate}
                               onClick={(e) => e.currentTarget.showPicker?.()}
                               onChange={(e) => setReportEndDate(e.target.value)}
                               className="relative z-10 w-full pr-9 pl-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-600"
@@ -1672,7 +1683,7 @@ function FundManagerView({
 function TransactionModal({ initialData, categories, onClose, onSave }) {
   const fundType = initialData?.fund_type || 'Kas Masjid';
   const [date, setDate] = useState(
-    initialData?.date || new Date().toISOString().split('T')[0]
+    initialData?.date || toLocalIsoDate(new Date())
   );
   const [type, setType] = useState(initialData?.type || 'Pemasukan');
   const filteredCats = categories.filter(
@@ -2014,4 +2025,4 @@ function MosqueModal({ info, onClose, onSave }) {
       </div>
     </div>
   );
-} 
+}
